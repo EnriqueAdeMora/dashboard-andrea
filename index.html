@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Andrea — Activz</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f8f7f4; color: #1a1a1a; min-height: 100vh; }
+
+  .header { background: #fff; border-bottom: 1px solid #e8e5df; padding: 1rem 1.5rem; display: flex; align-items: center; justify-content: space-between; }
+  .logo { display: flex; align-items: center; gap: 10px; }
+  .logo-dot { width: 10px; height: 10px; border-radius: 50%; background: #1D9E75; }
+  .logo-text { font-size: 15px; font-weight: 500; color: #1a1a1a; }
+  .header-right { display: flex; align-items: center; gap: 12px; }
+  .avatar { width: 36px; height: 36px; border-radius: 50%; background: #E1F5EE; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 500; color: #0F6E56; }
+  .date-label { font-size: 13px; color: #888; }
+
+  .config-banner { background: #FFF8E7; border-bottom: 1px solid #FAC775; padding: 0.75rem 1.5rem; display: flex; align-items: center; gap: 12px; }
+  .config-banner.hidden { display: none; }
+  .config-banner p { font-size: 13px; color: #633806; flex: 1; }
+  .config-banner button { font-size: 13px; background: #EF9F27; color: #fff; border: none; padding: 6px 14px; border-radius: 6px; cursor: pointer; white-space: nowrap; }
+
+  .main { max-width: 1100px; margin: 0 auto; padding: 1.5rem; }
+
+  .filter-bar { display: flex; gap: 8px; margin-bottom: 1.5rem; flex-wrap: wrap; align-items: center; }
+  .filter-btn { padding: 6px 16px; border-radius: 20px; border: 1px solid #e0ddd6; background: #fff; font-size: 13px; cursor: pointer; color: #444; transition: all 0.15s; }
+  .filter-btn.active { background: #1D9E75; color: #fff; border-color: #1D9E75; }
+  .filter-bar span { font-size: 13px; color: #888; margin-left: auto; }
+
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 1.5rem; }
+  .stat-card { background: #fff; border: 1px solid #e8e5df; border-radius: 10px; padding: 1rem 1.25rem; }
+  .stat-label { font-size: 12px; color: #888; margin-bottom: 4px; }
+  .stat-value { font-size: 26px; font-weight: 500; color: #1a1a1a; }
+  .stat-sub { font-size: 12px; color: #1D9E75; margin-top: 2px; }
+
+  .section-title { font-size: 14px; font-weight: 500; color: #444; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+
+  .leads-table { background: #fff; border: 1px solid #e8e5df; border-radius: 10px; overflow: hidden; margin-bottom: 1.5rem; }
+  .leads-table table { width: 100%; border-collapse: collapse; }
+  .leads-table th { font-size: 12px; color: #888; font-weight: 400; padding: 10px 16px; text-align: left; border-bottom: 1px solid #f0ede6; background: #fafaf8; }
+  .leads-table td { font-size: 13px; padding: 12px 16px; border-bottom: 1px solid #f5f3ef; color: #1a1a1a; vertical-align: middle; }
+  .leads-table tr:last-child td { border-bottom: none; }
+  .leads-table tr:hover td { background: #fafaf8; }
+
+  .badge { display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 500; }
+  .badge-green { background: #E1F5EE; color: #0F6E56; }
+  .badge-amber { background: #FAEEDA; color: #633806; }
+  .badge-blue { background: #E6F1FB; color: #0C447C; }
+  .badge-gray { background: #F1EFE8; color: #444441; }
+
+  .citas-grid { display: grid; gap: 10px; margin-bottom: 1.5rem; }
+  .cita-card { background: #fff; border: 1px solid #e8e5df; border-radius: 10px; padding: 1rem 1.25rem; display: flex; align-items: center; gap: 16px; }
+  .cita-time { text-align: center; min-width: 52px; }
+  .cita-time .hour { font-size: 18px; font-weight: 500; color: #1D9E75; }
+  .cita-time .ampm { font-size: 11px; color: #888; }
+  .cita-divider { width: 1px; height: 40px; background: #e8e5df; }
+  .cita-info { flex: 1; }
+  .cita-name { font-size: 14px; font-weight: 500; }
+  .cita-meta { font-size: 12px; color: #888; margin-top: 2px; }
+  .cita-phone { font-size: 13px; color: #1D9E75; margin-left: auto; }
+
+  .empty-state { text-align: center; padding: 2.5rem; color: #aaa; }
+  .empty-state i { font-size: 32px; display: block; margin-bottom: 8px; }
+  .empty-state p { font-size: 13px; }
+
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 100; align-items: center; justify-content: center; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: #fff; border-radius: 12px; padding: 1.5rem; width: 90%; max-width: 420px; }
+  .modal h3 { font-size: 16px; font-weight: 500; margin-bottom: 4px; }
+  .modal p { font-size: 13px; color: #888; margin-bottom: 1.25rem; }
+  .modal label { font-size: 12px; color: #555; display: block; margin-bottom: 4px; margin-top: 10px; }
+  .modal input { width: 100%; padding: 8px 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 13px; }
+  .modal-actions { display: flex; gap: 8px; margin-top: 1.25rem; justify-content: flex-end; }
+  .btn-primary { background: #1D9E75; color: #fff; border: none; padding: 8px 18px; border-radius: 6px; font-size: 13px; cursor: pointer; }
+  .btn-secondary { background: #fff; color: #444; border: 1px solid #ddd; padding: 8px 18px; border-radius: 6px; font-size: 13px; cursor: pointer; }
+
+  .refresh-btn { display: flex; align-items: center; gap: 6px; padding: 6px 14px; border: 1px solid #e0ddd6; border-radius: 6px; background: #fff; font-size: 13px; cursor: pointer; color: #444; }
+  .refresh-btn:hover { background: #f5f3ef; }
+  .spinning { animation: spin 1s linear infinite; }
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+  @media (max-width: 600px) {
+    .main { padding: 1rem; }
+    .leads-table th:nth-child(3), .leads-table td:nth-child(3),
+    .leads-table th:nth-child(4), .leads-table td:nth-child(4) { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">
+    <div class="logo-dot"></div>
+    <span class="logo-text">Activz — Panel Andrea</span>
+  </div>
+  <div class="header-right">
+    <span class="date-label" id="today-label"></span>
+    <button class="refresh-btn" onclick="loadData()">
+      <i class="ti ti-refresh" id="refresh-icon"></i> Actualizar
+    </button>
+    <div class="avatar">AV</div>
+  </div>
+</div>
+
+<div class="config-banner" id="config-banner">
+  <p>Para ver tus leads necesitas conectar tu cuenta de Activz.</p>
+  <button onclick="openConfig()">Conectar ahora</button>
+</div>
+
+<div class="main">
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label">Leads hoy</div>
+      <div class="stat-value" id="stat-hoy">—</div>
+      <div class="stat-sub" id="stat-hoy-sub"></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Esta semana</div>
+      <div class="stat-value" id="stat-semana">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Este mes</div>
+      <div class="stat-value" id="stat-mes">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Citas hoy</div>
+      <div class="stat-value" id="stat-citas">—</div>
+    </div>
+  </div>
+
+  <div class="filter-bar">
+    <button class="filter-btn active" onclick="setFilter('hoy', this)">Hoy</button>
+    <button class="filter-btn" onclick="setFilter('semana', this)">Esta semana</button>
+    <button class="filter-btn" onclick="setFilter('mes', this)">Este mes</button>
+    <span id="total-label"></span>
+  </div>
+
+  <div class="section-title"><i class="ti ti-users" style="font-size:16px;color:#1D9E75"></i> Mis leads</div>
+  <div class="leads-table">
+    <table>
+      <thead>
+        <tr>
+          <th>Nombre</th>
+          <th>Teléfono</th>
+          <th>Padecimiento</th>
+          <th>Canal</th>
+          <th>Estado</th>
+        </tr>
+      </thead>
+      <tbody id="leads-body">
+        <tr><td colspan="5"><div class="empty-state"><i class="ti ti-plug-connected-x"></i><p>Conecta tu cuenta para ver tus leads</p></div></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section-title"><i class="ti ti-calendar" style="font-size:16px;color:#1D9E75"></i> Citas de hoy</div>
+  <div class="citas-grid" id="citas-container">
+    <div class="cita-card" style="justify-content:center;">
+      <div class="empty-state"><i class="ti ti-calendar-off"></i><p>No hay citas programadas para hoy</p></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <h3>Conectar cuenta Activz</h3>
+    <p>Pide estos datos a Enrique. Solo se guardan en tu navegador.</p>
+    <label>API Token de GHL</label>
+    <input type="password" id="input-token" placeholder="pit-xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx">
+    <label>Location ID</label>
+    <input type="text" id="input-location" placeholder="dqL4KEYKe7UcXatABZyz">
+    <label>Tu Tag en GHL (para filtrar tus leads)</label>
+    <input type="text" id="input-tag" placeholder="activz-andrea">
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeConfig()">Cancelar</button>
+      <button class="btn-primary" onclick="saveConfig()">Guardar y conectar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let config = {};
+let allLeads = [];
+let currentFilter = 'hoy';
+
+function init() {
+  const saved = localStorage.getItem('activz-andrea-config');
+  if (saved) {
+    config = JSON.parse(saved);
+    document.getElementById('config-banner').classList.add('hidden');
+    loadData();
+  }
+  setTodayLabel();
+}
+
+function setTodayLabel() {
+  const now = new Date();
+  const opts = { weekday: 'long', day: 'numeric', month: 'long' };
+  document.getElementById('today-label').textContent = now.toLocaleDateString('es-MX', opts);
+}
+
+function openConfig() { document.getElementById('modal').classList.add('open'); }
+function closeConfig() { document.getElementById('modal').classList.remove('open'); }
+
+function saveConfig() {
+  const token = document.getElementById('input-token').value.trim();
+  const location = document.getElementById('input-location').value.trim();
+  const tag = document.getElementById('input-tag').value.trim();
+  if (!token || !location) { alert('Token y Location ID son obligatorios.'); return; }
+  config = { token, location, tag };
+  localStorage.setItem('activz-andrea-config', JSON.stringify(config));
+  closeConfig();
+  document.getElementById('config-banner').classList.add('hidden');
+  loadData();
+}
+
+async function loadData() {
+  if (!config.token) { openConfig(); return; }
+  const icon = document.getElementById('refresh-icon');
+  icon.classList.add('spinning');
+  try {
+    await Promise.all([loadLeads(), loadCitas()]);
+  } catch(e) {
+    console.error(e);
+  }
+  icon.classList.remove('spinning');
+}
+
+async function loadLeads() {
+  const tag = config.tag || '';
+  const url = `https://services.leadconnectorhq.com/contacts/?locationId=${config.location}&limit=100${tag ? '&tags=' + encodeURIComponent(tag) : ''}`;
+  const res = await fetch(url, {
+    headers: { Authorization: `Bearer ${config.token}`, Version: '2021-07-28' }
+  });
+  const data = await res.json();
+  allLeads = (data.contacts || []).sort((a,b) => new Date(b.dateAdded) - new Date(a.dateAdded));
+  renderLeads();
+  updateStats();
+}
+
+async function loadCitas() {
+  const today = new Date();
+  const start = new Date(today.setHours(0,0,0,0)).toISOString();
+  const end = new Date(today.setHours(23,59,59,999)).toISOString();
+  const url = `https://services.leadconnectorhq.com/appointments/?locationId=${config.location}&startTime=${start}&endTime=${end}&limit=50`;
+  const res = await fetch(url, {
+    headers: { Authorization: `Bearer ${config.token}`, Version: '2021-07-28' }
+  });
+  const data = await res.json();
+  renderCitas(data.appointments || []);
+}
+
+function getFilteredLeads() {
+  const now = new Date();
+  return allLeads.filter(l => {
+    const d = new Date(l.dateAdded);
+    if (currentFilter === 'hoy') {
+      return d.toDateString() === now.toDateString();
+    } else if (currentFilter === 'semana') {
+      const weekAgo = new Date(now); weekAgo.setDate(now.getDate() - 7);
+      return d >= weekAgo;
+    } else {
+      return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+    }
+  });
+}
+
+function setFilter(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderLeads();
+}
+
+function updateStats() {
+  const now = new Date();
+  const hoy = allLeads.filter(l => new Date(l.dateAdded).toDateString() === now.toDateString());
+  const semana = allLeads.filter(l => { const d = new Date(l.dateAdded); const w = new Date(now); w.setDate(now.getDate()-7); return d >= w; });
+  const mes = allLeads.filter(l => { const d = new Date(l.dateAdded); return d.getMonth()===now.getMonth() && d.getFullYear()===now.getFullYear(); });
+  document.getElementById('stat-hoy').textContent = hoy.length;
+  document.getElementById('stat-semana').textContent = semana.length;
+  document.getElementById('stat-mes').textContent = mes.length;
+}
+
+function renderLeads() {
+  const leads = getFilteredLeads();
+  const tbody = document.getElementById('leads-body');
+  document.getElementById('total-label').textContent = leads.length + ' leads';
+  if (!leads.length) {
+    tbody.innerHTML = '<tr><td colspan="5"><div class="empty-state"><i class="ti ti-inbox"></i><p>Sin leads en este periodo</p></div></td></tr>';
+    return;
+  }
+  tbody.innerHTML = leads.map(l => {
+    const tags = l.tags || [];
+    const pad = tags.find(t => t.includes('padecimiento'))?.replace('activz-lead-padecimiento-','') || '—';
+    const canal = (l.attributionSource?.medium || l.source || '—').replace('activz-lead-origen-','');
+    const fecha = new Date(l.dateAdded).toLocaleDateString('es-MX', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'});
+    const agendado = tags.some(t => t.includes('agendado') || t.includes('cita'));
+    const badge = agendado
+      ? '<span class="badge badge-green">Cita agendada</span>'
+      : '<span class="badge badge-amber">En seguimiento</span>';
+    return `<tr>
+      <td><strong style="font-weight:500">${l.firstName || ''} ${l.lastName || ''}</strong><br><span style="font-size:11px;color:#888">${fecha}</span></td>
+      <td><a href="tel:${l.phone}" style="color:#1D9E75;text-decoration:none">${l.phone || '—'}</a></td>
+      <td>${pad}</td>
+      <td><span class="badge badge-blue">${canal}</span></td>
+      <td>${badge}</td>
+    </tr>`;
+  }).join('');
+}
+
+function renderCitas(citas) {
+  const container = document.getElementById('citas-container');
+  document.getElementById('stat-citas').textContent = citas.length;
+  if (!citas.length) {
+    container.innerHTML = '<div class="cita-card" style="justify-content:center"><div class="empty-state"><i class="ti ti-calendar-off"></i><p>Sin citas para hoy</p></div></div>';
+    return;
+  }
+  container.innerHTML = citas.map(c => {
+    const t = new Date(c.startTime);
+    const hour = t.toLocaleTimeString('es-MX', {hour:'2-digit', minute:'2-digit'});
+    const ampm = t.getHours() >= 12 ? 'PM' : 'AM';
+    return `<div class="cita-card">
+      <div class="cita-time"><div class="hour">${hour}</div><div class="ampm">${ampm}</div></div>
+      <div class="cita-divider"></div>
+      <div class="cita-info">
+        <div class="cita-name">${c.title || 'Consulta'}</div>
+        <div class="cita-meta">${c.calendarId || 'Activz'}</div>
+      </div>
+      <div class="cita-phone"><i class="ti ti-phone" style="font-size:16px;vertical-align:-2px"></i> ${c.phone || ''}</div>
+    </div>`;
+  }).join('');
+}
+
+init();
+</script>
+</body>
+</html>
